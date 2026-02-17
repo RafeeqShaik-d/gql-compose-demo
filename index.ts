@@ -1,12 +1,11 @@
-import mongoose from "mongoose";
-import { composeMongoose } from "graphql-compose-mongoose";
-import { schemaComposer } from "graphql-compose";
 import express from "express";
 import { graphqlHTTP } from "express-graphql";
+import { schemaComposer } from "graphql-compose";
+import mongoose from "mongoose";
 import { UserModel } from "./models/user.model";
 
-// @ts-expect-error no types
-import composeWithRelay from "graphql-compose-relay";
+import { addModelToSchema } from "./utils";
+import { TaskModel } from "./models/tasks.model";
 
 try {
   await mongoose.connect(process.env.DB_URL!);
@@ -15,34 +14,25 @@ try {
   console.log(`something went wrong`);
 }
 
-const UserTC = composeMongoose(UserModel);
+const UserTC = addModelToSchema(UserModel);
+const TaskTC = addModelToSchema(TaskModel);
 
-// Set recordIdFn for Relay compatibility
-UserTC.setRecordIdFn((source) => source._id.toString());
-
-composeWithRelay(UserTC);
-
-schemaComposer.Query.addFields({
-  userById: UserTC.mongooseResolvers.findById(),
-  userByIds: UserTC.mongooseResolvers.findByIds(),
-  userOne: UserTC.mongooseResolvers.findOne(),
-  userMany: UserTC.mongooseResolvers.findMany(),
-  userDataLoader: UserTC.mongooseResolvers.dataLoader(),
-  userDataLoaderMany: UserTC.mongooseResolvers.dataLoaderMany(),
-  userCount: UserTC.mongooseResolvers.count(),
-  userConnection: UserTC.mongooseResolvers.connection(),
-  userPagination: UserTC.mongooseResolvers.pagination(),
+UserTC.addFields({
+  tasks: {
+    type: [TaskTC],
+    resolve: (source) => TaskModel.find({ user: source._id }),
+  },
 });
 
-schemaComposer.Mutation.addFields({
-  userCreateOne: UserTC.mongooseResolvers.createOne(),
-  userCreateMany: UserTC.mongooseResolvers.createMany(),
-  userUpdateById: UserTC.mongooseResolvers.updateById(),
-  userUpdateOne: UserTC.mongooseResolvers.updateOne(),
-  userUpdateMany: UserTC.mongooseResolvers.updateMany(),
-  userRemoveById: UserTC.mongooseResolvers.removeById(),
-  userRemoveOne: UserTC.mongooseResolvers.removeOne(),
-  userRemoveMany: UserTC.mongooseResolvers.removeMany(),
+TaskTC.addRelation("user", {
+  resolver: () => UserTC.mongooseResolvers.dataLoader(),
+  prepareArgs: {
+    _id: (source: any) => {
+      console.log({ source });
+      return source.user.toHexString();
+    },
+  },
+  projection: { user: 1 },
 });
 
 const schema = schemaComposer.buildSchema();

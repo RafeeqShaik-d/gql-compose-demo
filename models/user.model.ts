@@ -24,4 +24,4 @@ const schema = new Schema<IUserDocument>({
   address: [addressSchema],
 });
 
-export const UserModel = model<IUserDocument>("User", schema);
+export const UserModel = model("User", schema);
