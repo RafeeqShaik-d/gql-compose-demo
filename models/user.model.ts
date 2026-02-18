@@ -1,27 +1,14 @@
-import { model, Schema, Document } from "mongoose";
+import { Document, model, Schema } from "mongoose";
+import { addModelToSchema } from "../utils";
 
-interface IAddress {
-  city?: string;
-  country?: string;
-}
-
-interface IUser {
+interface User {
   name: string;
-  age?: number;
-  address?: IAddress[];
 }
 
-interface IUserDocument extends IUser, Document {}
+interface UserDocument extends Document, User {}
 
-const addressSchema = new Schema({
-  city: String,
-  country: String,
+const schema = new Schema<UserDocument>({
+  name: { requried: true, type: String },
 });
 
-const schema = new Schema<IUserDocument>({
-  name: { required: true, type: String },
-  age: Number,
-  address: [addressSchema],
-});
-
-export const UserModel = model("User", schema);
+export const UserModel = model<UserDocument>("user", schema);

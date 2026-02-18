@@ -2,10 +2,12 @@ import express from "express";
 import { graphqlHTTP } from "express-graphql";
 import { schemaComposer } from "graphql-compose";
 import mongoose from "mongoose";
-import { UserModel } from "./models/user.model";
 
+import cors from "cors";
+import { UserModel } from "./models/user.model";
+import { FavModel } from "./models/fav.model";
+import { ProductModel } from "./models/product.model";
 import { addModelToSchema } from "./utils";
-import { TaskModel } from "./models/tasks.model";
 
 try {
   await mongoose.connect(process.env.DB_URL!);
@@ -15,30 +17,28 @@ try {
 }
 
 const UserTC = addModelToSchema(UserModel);
-const TaskTC = addModelToSchema(TaskModel);
+const ProductTC = addModelToSchema(ProductModel);
+const FavTC = addModelToSchema(FavModel);
 
-UserTC.addFields({
-  tasks: {
-    type: [TaskTC],
-    resolve: (source) => TaskModel.find({ user: source._id }),
-  },
-});
-
-TaskTC.addRelation("user", {
+FavTC.addRelation("user", {
   resolver: () => UserTC.mongooseResolvers.dataLoader(),
   prepareArgs: {
-    _id: (source: any) => {
-      console.log({ source });
-      return source.user.toHexString();
-    },
+    _id: (source: any) => source.userId,
   },
-  projection: { user: 1 },
+});
+FavTC.addRelation("product", {
+  resolver: () => ProductTC.mongooseResolvers.dataLoader(),
+  prepareArgs: {
+    _id: (source: any) => source.productId,
+  },
 });
 
 const schema = schemaComposer.buildSchema();
 
 const PORT = 4000;
 const app = express();
+
+app.use(cors({ origin: "*" }));
 
 app.use(
   "/graphql",
