@@ -11,6 +11,7 @@ import "./schemas/register";
 try {
   mongoose.plugin((schema) => {
     schema.plugin(accessibleFieldsPlugin);
+    schema.set("timestamps", true);
   });
   await mongoose.connect(process.env.DB_URL!);
   console.log(`connected to database`);
@@ -22,8 +23,9 @@ const schema = schemaComposer.buildSchema();
 
 const PORT = 4000;
 const app = express();
-
 app.use(cors({ origin: "*" }));
+
+app.use(express.json());
 
 app.use(
   "/graphql",
@@ -33,6 +35,7 @@ app.use(
       graphiql: true,
       context: {
         req: request,
+        ability: defineAbilityFor((request as any).user),
       },
     };
   }),

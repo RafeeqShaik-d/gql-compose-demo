@@ -2,6 +2,7 @@
   "dependencies": {
     "@casl/ability": "^6.8.0",
     "@casl/mongoose": "^8.0.5",
+    "argon2": "^0.44.0",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "express-graphql": "^0.12.0",

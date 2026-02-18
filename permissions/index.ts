@@ -1,18 +1,12 @@
 // abilities.ts
 import { AbilityBuilder, createMongoAbility } from "@casl/ability";
-import { UserModel, type UserDocument } from "../models/user.model";
-import { ProductModel } from "../models/product.model";
+import { UserModel, type User } from "../models/user.model";
 
-export function defineAbilityFor(user: UserDocument) {
+export function defineAbilityFor(user?: User) {
   const { can, cannot, build } = new AbilityBuilder(createMongoAbility);
-  can("read", UserModel);
-  can("read", ProductModel, ["price", "productName"], { price: { $gt: 200 } });
-  cannot("read", ProductModel, ["actualPrice"]);
 
-  if (user.role === "admin") {
-    can("manage", "all");
-  } else {
-  }
+  can("read", UserModel, { _id: user?._id.toHexString() });
+  cannot("read", UserModel, ["password"]);
 
   return build();
 }
