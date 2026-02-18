@@ -5,7 +5,6 @@ import { schemaComposer } from "graphql-compose";
 import mongoose from "mongoose";
 
 import { accessibleFieldsPlugin } from "@casl/mongoose";
-import { UserModel, type UserDocument } from "./models/user.model";
 import { defineAbilityFor } from "./permissions";
 import "./schemas/register";
 
@@ -29,14 +28,11 @@ app.use(cors({ origin: "*" }));
 app.use(
   "/graphql",
   graphqlHTTP(async (request, response, graphQLParams) => {
-    const user = await UserModel.findOne({ name: "rafeeq" });
     return {
       schema,
       graphiql: true,
       context: {
         req: request,
-        user,
-        ability: defineAbilityFor(user as UserDocument),
       },
     };
   }),
