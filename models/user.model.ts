@@ -1,5 +1,5 @@
+import { type AccessibleFieldsModel } from "@casl/mongoose";
 import { Document, model, Schema } from "mongoose";
-import { addModelToSchema } from "../utils";
 
 export interface User {
   name: string;
@@ -9,13 +9,16 @@ export interface User {
 export interface UserDocument extends Document, User {}
 
 const schema = new Schema<UserDocument>({
-  name: { requried: true, type: String },
+  name: { required: true, type: String },
   role: {
-    requried: true,
+    required: true,
     type: String,
     enum: ["admin", "user"],
     default: "user",
   },
 });
 
-export const UserModel = model<UserDocument>("user", schema);
+export const UserModel = model<
+  UserDocument,
+  AccessibleFieldsModel<UserDocument>
+>("user", schema);

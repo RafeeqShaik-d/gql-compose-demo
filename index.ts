@@ -4,10 +4,15 @@ import { graphqlHTTP } from "express-graphql";
 import { schemaComposer } from "graphql-compose";
 import mongoose from "mongoose";
 
+import { accessibleFieldsPlugin } from "@casl/mongoose";
+import { UserModel, type UserDocument } from "./models/user.model";
+import { defineAbilityFor } from "./permissions";
 import "./schemas/register";
-import { UserModel } from "./models/user.model";
 
 try {
+  mongoose.plugin((schema) => {
+    schema.plugin(accessibleFieldsPlugin);
+  });
   await mongoose.connect(process.env.DB_URL!);
   console.log(`connected to database`);
 } catch (ex) {
@@ -24,12 +29,14 @@ app.use(cors({ origin: "*" }));
 app.use(
   "/graphql",
   graphqlHTTP(async (request, response, graphQLParams) => {
+    const user = await UserModel.findOne({ name: "rafeeq" });
     return {
       schema,
       graphiql: true,
       context: {
         req: request,
-        user: await UserModel.find({ name: "rafeeq" }),
+        user,
+        ability: defineAbilityFor(user as UserDocument),
       },
     };
   }),

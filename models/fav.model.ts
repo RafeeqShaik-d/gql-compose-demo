@@ -1,7 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
-import { addModelToSchema } from "../utils";
-import { ProductTC } from "./product.model";
-import { UserTC } from "..";
+import { accessibleFieldsPlugin, type AccessibleModel } from "@casl/mongoose";
 
 interface Fav {
   userId: mongoose.Types.ObjectId;
@@ -17,4 +15,7 @@ const schema = new Schema<FavDocument>({
 
 schema.index({ userId: 1, productId: 1 }, { unique: true });
 
-export const FavModel = mongoose.model<FavDocument>("fav", schema);
+export const FavModel = mongoose.model<
+  FavDocument,
+  AccessibleModel<FavDocument>
+>("fav", schema);
