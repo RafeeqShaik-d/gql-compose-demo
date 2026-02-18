@@ -1,5 +1,7 @@
 import mongoose, { Document, Schema } from "mongoose";
 import { addModelToSchema } from "../utils";
+import { ProductTC } from "./product.model";
+import { UserTC } from "..";
 
 interface Fav {
   userId: mongoose.Types.ObjectId;
