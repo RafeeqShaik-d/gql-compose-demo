@@ -9,7 +9,7 @@ export type User = {
 } & Document;
 
 const schema = new Schema({
-  email: { required: true, type: String, unique: true, lowercase: true },
+  email: { required: true, type: String, lowercase: true },
   name: { required: true, type: String },
   company: { type: String },
   password: { type: String },
@@ -18,9 +18,9 @@ const schema = new Schema({
 
 schema.index({ email: 1 }, { unique: true });
 
-schema.pre("save", async function () {
+schema.pre("save", function () {
   if (this.password) {
-    this.password = await Bun.password.hash(this.password);
+    this.password = Bun.password.hashSync(this.password);
   }
 });
 
